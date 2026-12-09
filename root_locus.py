@@ -151,8 +151,9 @@ def plot_root_locus(num, den, title="Root Locus", k_max=1e4, include_negative=Fa
     if include_negative:
         gains_neg = -gains_pos
         paths_neg = _track(num, den, gains_neg)
-        for branch in paths_neg:
-            ax.plot(branch.real, branch.imag, color=LOCUS_COLOR, lw=1.6, ls="--", alpha=0.75)
+        for b_i, branch in enumerate(paths_neg):
+            ax.plot(branch.real, branch.imag, color=LOCUS_COLOR, lw=2.4, ls="--", alpha=0.95,
+                    zorder=7, label="Negative-K locus (dashed)" if b_i == 0 else None)
             idx = int(0.58 * (len(branch) - 1))
             if idx + 2 < len(branch):
                 ax.annotate("", xy=(branch[idx + 2].real, branch[idx + 2].imag),
@@ -167,6 +168,12 @@ def plot_root_locus(num, den, title="Root Locus", k_max=1e4, include_negative=Fa
     ymargin = max(0.5, 0.14 * max(np.ptp(all_im), 2.0))
     xmin, xmax = min(all_re.min(), -0.5) - xmargin, max(all_re.max(), 0.5) + xmargin
     ymin, ymax = min(all_im.min(), -0.5) - ymargin, max(all_im.max(), 0.5) + ymargin
+
+    # Negative-K branches mostly run along the real axis and off to large |s|,
+    # so give the view some extra room on each side when they are shown.
+    if include_negative:
+        xr = xmax - xmin
+        xmin, xmax = xmin - 0.25 * xr, xmax + 0.35 * xr
 
     # Active real-axis portions for positive K.
     real_segments = _real_axis_segments(poles, zeros, xmin, xmax)
